@@ -218,3 +218,12 @@ class XMLRPCResponseTests(unittest.TestCase):
         data, method = xmlrpc.client.loads(faux._body)
         data = data[0]
         self.assertEqual(data, {'': True})
+
+    def test_control_characters_in_string(self):
+        # Control characters are illegal in XML 1.0 and must not
+        # produce a response which clients are unable to parse.
+        faux = FauxResponse()
+        response = self._makeOne(faux)
+        response.setBody(('abc\x00d\x01e\x0bf\x1fg\tline\n',))
+        data, method = xmlrpc.client.loads(faux._body)
+        self.assertEqual(data, (('abcdefg\tline\n',),))
